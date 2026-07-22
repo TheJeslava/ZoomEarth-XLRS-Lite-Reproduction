@@ -31,3 +31,13 @@ ba887802e1b495442739acc06bbe084ec18e25957588b28c1810012cf5c492a5  results/zoomea
 f42efae49b915a5631a4895bcf960fa77d8f513a82326f61c86502dc5a27b6a3  results/zoomearth-xlrs-lite-metrics.json
 ba522c8a22bedcd5c26c7056b8bdc578f063a285fb9807a46acd718f138ae11a  src/eval/infer_xlrs_lite.py
 ```
+
+## 干净发布包冒烟
+
+在不包含权重/数据的干净 `former` worktree 中，按 README 的相对路径接入通过清单校验的公开资产，并运行 position 0：
+
+- `status=ok`，runtime error 为 0。
+- 原图 `4096 x 4096`，阶段一实际输入 `1024 x 1024`。
+- 该样本没有模型 bbox，因此按第一遍原始回退逻辑不执行阶段二。
+
+这个冒烟用于证明克隆后的发布文件、README 相对目录和公开资产能重新组成可运行的第一遍管线；固定 JSONL 仍是第一遍完整运行的权威结果。
