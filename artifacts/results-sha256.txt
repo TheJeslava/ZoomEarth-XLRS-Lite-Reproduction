@@ -1,0 +1,2 @@
+ba887802e1b495442739acc06bbe084ec18e25957588b28c1810012cf5c492a5  results/zoomearth-xlrs-lite.jsonl
+f42efae49b915a5631a4895bcf960fa77d8f513a82326f61c86502dc5a27b6a3  results/zoomearth-xlrs-lite-metrics.json

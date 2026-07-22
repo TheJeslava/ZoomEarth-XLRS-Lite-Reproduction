@@ -1,0 +1,9 @@
+# Large external assets are downloaded locally, never committed to Git.
+checkpoints/ZoomEarth-3B/
+data/XLRS-Bench-lite/
+
+# Local runtime and Python artifacts.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+checkpoints/*.log

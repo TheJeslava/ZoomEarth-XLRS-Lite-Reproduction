@@ -1,0 +1,88 @@
+{
+  "dataset_id": "initiacms/XLRS-Bench-lite",
+  "dataset_revision": "e540ee2aa745ce9a83784ae76541ddb7f79f03ac",
+  "jsonl_record_lines": 3080,
+  "duplicate_record_lines": 0,
+  "samples": 3080,
+  "missing_from_full_split": 0,
+  "correct": 747,
+  "micro_accuracy": 0.24253246753246754,
+  "macro_accuracy": 0.2829166666666666,
+  "stage1_correct": 1012,
+  "stage1_micro_accuracy": 0.32857142857142857,
+  "fixed_by_stage2": 97,
+  "harmed_by_stage2": 362,
+  "stage1_bbox_failures": 370,
+  "stage2_attempted_samples": 2710,
+  "stage2_samples": 2371,
+  "stage2_empty_output_fallbacks": 339,
+  "error_samples": 0,
+  "multi_image_samples": 60,
+  "categories": {
+    "Complex reasoning/Anomaly Detection and Interpretation": {
+      "correct": 62,
+      "total": 100,
+      "accuracy": 0.62
+    },
+    "Complex reasoning/Environmental condition reasoning": {
+      "correct": 70,
+      "total": 100,
+      "accuracy": 0.7
+    },
+    "Complex reasoning/Route planning": {
+      "correct": 40,
+      "total": 100,
+      "accuracy": 0.4
+    },
+    "Counting/Counting with changing detection": {
+      "correct": 16,
+      "total": 60,
+      "accuracy": 0.26666666666666666
+    },
+    "Counting/Counting with complex reasoning": {
+      "correct": 3,
+      "total": 100,
+      "accuracy": 0.03
+    },
+    "Counting/Overall counting": {
+      "correct": 7,
+      "total": 60,
+      "accuracy": 0.11666666666666667
+    },
+    "Counting/Regional counting": {
+      "correct": 2,
+      "total": 100,
+      "accuracy": 0.02
+    },
+    "Land use classification/Overall Land use classification": {
+      "correct": 3,
+      "total": 100,
+      "accuracy": 0.03
+    },
+    "Land use classification/Regional Land use classification": {
+      "correct": 118,
+      "total": 200,
+      "accuracy": 0.59
+    },
+    "Object properties/Object classification": {
+      "correct": 195,
+      "total": 800,
+      "accuracy": 0.24375
+    },
+    "Object properties/Object color": {
+      "correct": 126,
+      "total": 800,
+      "accuracy": 0.1575
+    },
+    "Object properties/Object motion state": {
+      "correct": 20,
+      "total": 60,
+      "accuracy": 0.3333333333333333
+    },
+    "Object spatial relationship/Object spatial relationship": {
+      "correct": 85,
+      "total": 500,
+      "accuracy": 0.17
+    }
+  }
+}
