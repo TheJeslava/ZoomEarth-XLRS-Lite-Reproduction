@@ -61,6 +61,8 @@ repository-root/
 测试环境为 Python 3.10、PyTorch 2.4.1+cu121、Transformers 4.49.0、Datasets 3.2.0、Accelerate 1.2.1、RTX 4090 24GB。先创建环境并安装依赖：
 
 ```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cu121 \
+  torch==2.4.1 torchvision==0.19.1
 python -m pip install -r requirements-reproduction.txt
 ```
 
