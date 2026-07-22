@@ -30,9 +30,12 @@ repository-root/
         └── state.json
 ```
 
-安装 Python 3.10 环境并安装 `requirements-reproduction.txt`。然后执行：
+安装 Python 3.10 环境。CUDA 12.1 环境先从 PyTorch 官方索引安装已测试的 GPU wheel，再安装其余依赖：
 
 ```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cu121 \
+  torch==2.4.1 torchvision==0.19.1
+python -m pip install -r requirements-reproduction.txt
 python run_scripts/download_model.py
 python run_scripts/download_xlrs_lite.py --workers 4
 bash run_scripts/verify_assets.sh
