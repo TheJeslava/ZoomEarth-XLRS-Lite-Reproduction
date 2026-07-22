@@ -22,7 +22,6 @@ FILES = [
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path)
-    parser.add_argument("--artifact-dir", type=Path)
     parser.add_argument("--endpoint")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--local-files-only", action="store_true")

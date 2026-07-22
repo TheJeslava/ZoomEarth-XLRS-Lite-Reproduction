@@ -75,3 +75,14 @@ seed: 20260721
 c8f30853d3d482974fef543dffd09959423749c284cb6141d7fdadb9e7d85245  results/zoomearth-xlrs-lite-final.jsonl
 15d55ff71c6d4c48ccfe5f1e8e61a12eb7af3c048909f238e261969d6fd2f896  results/zoomearth-xlrs-lite-final-metrics.json
 ```
+
+## 干净发布包冒烟
+
+在不包含权重/数据的干净 `master` worktree 中，按 README 的相对路径接入通过清单校验的公开资产，然后运行 position 1120（OCC）：
+
+- `status=ok`，runtime error 为 0。
+- 原图 `7360 x 4912`，阶段一实际输入 `1024 x 683`，阶段二 crop `512 x 512`。
+- `bbox_source=question`，`stage2_prompt_style=reference_crop_local`，坐标空间为 `crop_image`。
+- 阶段二题面被重写为 `Image resolution: 512 x 512. Bounding box: [236, 228, 277, 285].`，bbox 完全位于 crop 内。
+
+这个冒烟与 3,080 条既有完整结果不是替代关系；它用于证明克隆后的发布文件、README 相对目录和公开资产能重新组成可运行的第二遍管线。

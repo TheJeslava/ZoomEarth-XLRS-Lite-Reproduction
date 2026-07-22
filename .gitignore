@@ -7,3 +7,5 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 checkpoints/*.log
+results/reproduced-*.jsonl
+results/reproduced-*-metrics.json
