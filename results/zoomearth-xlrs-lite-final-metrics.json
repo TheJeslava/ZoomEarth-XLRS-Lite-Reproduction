@@ -5,84 +5,92 @@
   "duplicate_record_lines": 0,
   "samples": 3080,
   "missing_from_full_split": 0,
-  "correct": 747,
-  "micro_accuracy": 0.24253246753246754,
-  "macro_accuracy": 0.2829166666666666,
-  "stage1_correct": 1012,
-  "stage1_micro_accuracy": 0.32857142857142857,
-  "fixed_by_stage2": 97,
-  "harmed_by_stage2": 362,
-  "stage1_bbox_failures": 370,
-  "stage2_attempted_samples": 2710,
-  "stage2_samples": 2371,
-  "stage2_empty_output_fallbacks": 339,
+  "correct": 1864,
+  "micro_accuracy": 0.6051948051948052,
+  "macro_accuracy": 0.49825641025641026,
+  "observed_categories": 13,
+  "observed_macro_accuracy": 0.49825641025641026,
+  "stage1_correct": 1078,
+  "stage1_micro_accuracy": 0.35,
+  "fixed_by_stage2": 931,
+  "harmed_by_stage2": 145,
+  "stage1_bbox_failures": 294,
+  "stage2_attempted_samples": 2786,
+  "stage2_samples": 2786,
+  "stage2_empty_output_fallbacks": 0,
   "error_samples": 0,
   "multi_image_samples": 60,
+  "stage1_semantic_answers": 3,
+  "stage2_semantic_answers": 0,
+  "stage1_protocol_violations": 25,
+  "stage2_protocol_violations": 1,
+  "question_bbox_samples": 1660,
+  "model_bbox_samples": 1126,
   "categories": {
     "Complex reasoning/Anomaly Detection and Interpretation": {
-      "correct": 62,
+      "correct": 64,
       "total": 100,
-      "accuracy": 0.62
+      "accuracy": 0.64
     },
     "Complex reasoning/Environmental condition reasoning": {
-      "correct": 70,
+      "correct": 78,
       "total": 100,
-      "accuracy": 0.7
+      "accuracy": 0.78
     },
     "Complex reasoning/Route planning": {
-      "correct": 40,
+      "correct": 42,
       "total": 100,
-      "accuracy": 0.4
+      "accuracy": 0.42
     },
     "Counting/Counting with changing detection": {
-      "correct": 16,
+      "correct": 22,
       "total": 60,
-      "accuracy": 0.26666666666666666
+      "accuracy": 0.36666666666666664
     },
     "Counting/Counting with complex reasoning": {
-      "correct": 3,
+      "correct": 31,
       "total": 100,
-      "accuracy": 0.03
+      "accuracy": 0.31
     },
     "Counting/Overall counting": {
-      "correct": 7,
+      "correct": 15,
       "total": 60,
-      "accuracy": 0.11666666666666667
+      "accuracy": 0.25
     },
     "Counting/Regional counting": {
-      "correct": 2,
+      "correct": 38,
       "total": 100,
-      "accuracy": 0.02
+      "accuracy": 0.38
     },
     "Land use classification/Overall Land use classification": {
-      "correct": 3,
+      "correct": 9,
       "total": 100,
-      "accuracy": 0.03
+      "accuracy": 0.09
     },
     "Land use classification/Regional Land use classification": {
-      "correct": 118,
+      "correct": 132,
       "total": 200,
-      "accuracy": 0.59
+      "accuracy": 0.66
     },
     "Object properties/Object classification": {
-      "correct": 195,
+      "correct": 690,
       "total": 800,
-      "accuracy": 0.24375
+      "accuracy": 0.8625
     },
     "Object properties/Object color": {
-      "correct": 126,
+      "correct": 590,
       "total": 800,
-      "accuracy": 0.1575
+      "accuracy": 0.7375
     },
     "Object properties/Object motion state": {
-      "correct": 20,
+      "correct": 46,
       "total": 60,
-      "accuracy": 0.3333333333333333
+      "accuracy": 0.7666666666666667
     },
     "Object spatial relationship/Object spatial relationship": {
-      "correct": 85,
+      "correct": 107,
       "total": 500,
-      "accuracy": 0.17
+      "accuracy": 0.214
     }
   }
 }

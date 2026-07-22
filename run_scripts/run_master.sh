@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 PYTHON_BIN="${PYTHON_BIN:-python}"
-OUTPUT_PATH="${OUTPUT_PATH:-results/reproduced-former.jsonl}"
-METRICS_PATH="${METRICS_PATH:-results/reproduced-former-metrics.json}"
+OUTPUT_PATH="${OUTPUT_PATH:-results/reproduced-master.jsonl}"
+METRICS_PATH="${METRICS_PATH:-results/reproduced-master-metrics.json}"
 RESUME_FLAG=()
 if [[ "${RESUME:-0}" == "1" ]]; then
   RESUME_FLAG=(--resume)
@@ -19,4 +19,5 @@ fi
   --data-path data/XLRS-Bench-lite \
   --output "$OUTPUT_PATH" \
   --metrics-output "$METRICS_PATH" \
+  --seed 20260721 \
   "${RESUME_FLAG[@]}"

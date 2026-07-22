@@ -1,33 +1,77 @@
-# 第一遍实验记录
+# 第二遍实验记录
 
-本文件概括 `former` 分支的权威实验状态。第一遍在 2026-07-20 完成全部 3,080 条，运行错误、缺失位置和重复位置均为 0。
+## 修复内容
 
-## 结果
+第一遍的主要问题不是权重文件错误。模型文件与公开 revision 的哈希完全一致，根因在适配管线：
 
-| 指标 | 数值 |
-|---|---:|
-| Micro | 747 / 3,080 = 24.2532% |
-| Macro（13 类等权） | 28.2917% |
-| Stage 1 micro | 1,012 / 3,080 = 32.8571% |
-| Stage 2 修正 / 损害 | 97 / 362 |
-| 多图样本 | 60 |
-| Runtime errors | 0 |
+1. ZoomEarth 发布指令要求 `<answer>` 为 word/phrase，而 XLRS 评分需要字母；第一遍出现大量数字、颜色词和 Yes/No，官方字母提取后为空。
+2. OCC、OCL、OMS 的题面包含 `Image resolution` 和原图 `Bounding box`。第一遍把这个原图 bbox 当作阶段一 1024px 全局图坐标，再乘缩放比，导致二次过度放大和错误 crop。
 
-第一遍后来被确认存在两个适配问题：通用 `word/phrase` 指令和 XLRS 字母输出约束冲突；OCC/OCL/OMS 题面提供的原图坐标未被正确区分为原图坐标。这个分支的目的，是完整、可审计地保留第一遍实际代码和实际结果，而不是把它包装成有效的最终分数。
+第二遍按类别只注入当前答案协议：11 类单选 A-D、OMS 单选 A-B、Overall land-use 生成 A-D 的有序子集。坐标处理改为：
 
-第一遍运行时未显式传入 seed。记录中的进程种子为：
+1. 从题面解析 `(原图分辨率, 原图 bbox)`。
+2. 阶段一将它映射到模型实际看到的最长边 1024 全局图，并同时重写题面分辨率。
+3. 阶段二在原图上围绕原 bbox 做最小 512 crop。
+4. 用 `原 bbox - crop 左上角` 得到 crop-local bbox；如 crop 被缩小，再按实际 x/y 比例映射并裁剪到 crop 边界。
+5. 阶段二只输入 crop，题面中的分辨率和 bbox 均改为 crop-local 坐标。
+
+## 完整结果
+
+| L3 类别 | 正确 / 总数 | Accuracy |
+|---|---:|---:|
+| Regional counting | 38 / 100 | 38.00% |
+| Complex counting | 31 / 100 | 31.00% |
+| Overall land-use | 9 / 100 | 9.00% |
+| Overall counting | 15 / 60 | 25.00% |
+| Object color (OCC) | 590 / 800 | 73.75% |
+| Object spatial relationship (OSR) | 107 / 500 | 21.40% |
+| Object classification (OCL) | 690 / 800 | 86.25% |
+| Counting with changing detection | 22 / 60 | 36.67% |
+| Object motion state (OMS) | 46 / 60 | 76.67% |
+| Route planning | 42 / 100 | 42.00% |
+| Regional land-use | 132 / 200 | 66.00% |
+| Anomaly | 64 / 100 | 64.00% |
+| Environment | 78 / 100 | 78.00% |
+| **Micro** | **1,864 / 3,080** | **60.5195%** |
+
+13 类 accuracy 的算术平均 macro 为 `49.8256%`。Stage 1 为 `1,078/3,080 = 35.00%`；Stage 2 修正 931 条、损害 145 条。
+
+## 完整性与坐标审计
+
+- JSONL 行数 3,080；唯一位置 3,080；位置集合严格覆盖 `0..3079`（正式结果按批次合并，行顺序不作为评分条件）。
+- 13 类数量与数据集固定 revision 完全一致。
+- Runtime errors、缺失和重复均为 0。
+- OCC/OCL/OMS 共 1,660 条全部为 `bbox_source=question`。
+- 这 1,660 条全部执行 stage 2，`stage2_prompt_style=reference_crop_local`，`stage2_bbox_coordinate_space=crop_image`。
+- 原图 crop 均在原图边界内；stage 2 bbox 均非空且位于 crop 内；题面重写分辨率等于实际输入图尺寸。
+- 泄露审计结果保存在 `results/diagnostics/zoomearth-xlrs-lite-ocl28-leakage-audit-clipped.jsonl`。它是反事实诊断，不参与最终 3,080 条评分。
+- 17 项单元测试全部通过。
+- 模型 11 个文件、数据 77 个文件均通过仓库内 SHA256 清单。
+
+## 运行配置
 
 ```text
-torch.initial_seed = 1840929767049794595
-torch.cuda.initial_seed = 2881908851739980
+Model: HappyBug/ZoomEarth-3B@5fea01439638d26a33f5e7c038739a74196264a4
+Dataset: initiacms/XLRS-Bench-lite@e540ee2aa745ce9a83784ae76541ddb7f79f03ac
+Global longest edge: 1024
+Crop minimum size: 512
+Crop longest edge: 512
+Model dtype: FP16
+Accelerate mixed precision: BF16
+Batch size: 1
+max_new_tokens: 1024
+do_sample: true
+temperature: 0.01
+num_beams: 1
+top_p/top_k: None/None
+seed: 20260721
 ```
-
-由于 CUDA 生成和 `do_sample=True` 的执行环境依赖，重新推理的逐 token 输出不能跨 GPU/驱动承诺位级一致。仓库内固定 JSONL、metrics 和 SHA256 才是该次已完成运行的原样证据。
 
 ## 结果 SHA256
 
+以 `artifacts/results-sha256.txt` 为唯一完整清单。正式结果核心摘要为：
+
 ```text
-ba887802e1b495442739acc06bbe084ec18e25957588b28c1810012cf5c492a5  results/zoomearth-xlrs-lite.jsonl
-f42efae49b915a5631a4895bcf960fa77d8f513a82326f61c86502dc5a27b6a3  results/zoomearth-xlrs-lite-metrics.json
-ba522c8a22bedcd5c26c7056b8bdc578f063a285fb9807a46acd718f138ae11a  src/eval/infer_xlrs_lite.py
+c8f30853d3d482974fef543dffd09959423749c284cb6141d7fdadb9e7d85245  results/zoomearth-xlrs-lite-final.jsonl
+15d55ff71c6d4c48ccfe5f1e8e61a12eb7af3c048909f238e261969d6fd2f896  results/zoomearth-xlrs-lite-final-metrics.json
 ```

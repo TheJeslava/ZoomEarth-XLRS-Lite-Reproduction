@@ -1,19 +1,39 @@
-# ZoomEarth-3B XLRS-Bench-lite 复现实验（第一遍）
+# ZoomEarth-3B XLRS-Bench-lite 复现实验（第二遍）
 
-这个分支保存第一遍完整复现所使用的适配代码、逐样本输出和统计结果。它对应修复前的实验管线；因此不要把它和 `master` 分支的第二遍坐标修复管线混用。
+这个 `master` 分支保存第二遍完整复现所使用的代码、逐样本结果和诊断批次。第二遍修复了第一遍确认的答案格式冲突，以及 OCC/OCL/OMS 原图坐标被误当成缩略图坐标的问题。
 
-## 复现内容
+第一遍实际运行代码和 `24.25%` 缺陷基线永久保存在 `former` 分支；两个分支的推理代码和结果不能混用。
 
-- 数据集：公开的 [XLRS-Bench-lite](https://huggingface.co/datasets/initiacms/XLRS-Bench-lite)，固定 revision `e540ee2aa745ce9a83784ae76541ddb7f79f03ac`。
-- 权重：公开的 [ZoomEarth-3B](https://huggingface.co/HappyBug/ZoomEarth-3B)，固定 revision `5fea01439638d26a33f5e7c038739a74196264a4`。
-- 运行范围：3,080 条 `train` split 样本，原始顺序不变。
-- 结果：`results/zoomearth-xlrs-lite.jsonl` 和 `results/zoomearth-xlrs-lite-metrics.json`。
+## 最终结果
 
-第一遍结果为 `747/3,080 = 24.25324675%` micro，13 类 macro 为 `28.29166667%`。该结果是第一遍缺陷基线；后续修复版在 `master` 分支，不能用后者代码对本分支 JSONL 作“原样”解释。
+| 指标 | 第二遍 |
+|---|---:|
+| 样本 | 3,080 / 3,080 |
+| Micro | 1,864 / 3,080 = **60.5195%** |
+| Macro（13 类等权） | **49.8256%** |
+| Stage 1 micro | 1,078 / 3,080 = 35.00% |
+| Stage 2 修正 / 损害 | 931 / 145 |
+| Runtime errors | 0 |
 
-## 目录和外部文件
+OCC、OCL、OMS 三个受坐标问题影响的类别共 1,660 条，第二遍分别为：
 
-仓库根目录是运行根目录。权重和数据集不提交到 Git，下载后必须放成下面的相对路径：
+- Object color（OCC）：590 / 800 = 73.75%
+- Object classification（OCL）：690 / 800 = 86.25%
+- Object motion state（OMS）：46 / 60 = 76.67%
+
+完整统计在 `results/zoomearth-xlrs-lite-final-metrics.json`，完整逐样本记录在 `results/zoomearth-xlrs-lite-final.jsonl`。
+
+## 固定公开资产
+
+- 权重：[HappyBug/ZoomEarth-3B](https://huggingface.co/HappyBug/ZoomEarth-3B)，revision `5fea01439638d26a33f5e7c038739a74196264a4`。
+- 数据：[initiacms/XLRS-Bench-lite](https://huggingface.co/datasets/initiacms/XLRS-Bench-lite)，revision `e540ee2aa745ce9a83784ae76541ddb7f79f03ac`。
+- 上游代码：[earth-insights/ZoomEarth](https://github.com/earth-insights/ZoomEarth)，commit `d5174519d8e3ab8dbbe7231143b80b97aa680d93`。
+
+权重和数据集均公开且非 gated。它们体积很大，不提交进 Git；本仓库固定下载 revision 和全部本地 SHA256。
+
+## 相对目录结构
+
+从仓库根目录运行所有命令。下载后必须具有以下结构：
 
 ```text
 repository-root/
@@ -21,16 +41,30 @@ repository-root/
 │   ├── config.json
 │   ├── model-00001-of-00002.safetensors
 │   ├── model-00002-of-00002.safetensors
-│   └── 其余 tokenizer/processor 文件
-└── data/XLRS-Bench-lite/
-    ├── dataset_dict.json
-    └── train/
-        ├── data-00000-of-00074.arrow ... data-00073-of-00074.arrow
-        ├── dataset_info.json
-        └── state.json
+│   ├── model.safetensors.index.json
+│   └── tokenizer/processor 配置文件
+├── data/XLRS-Bench-lite/
+│   ├── dataset_dict.json
+│   └── train/
+│       ├── data-00000-of-00074.arrow ... data-00073-of-00074.arrow
+│       ├── dataset_info.json
+│       └── state.json
+├── src/eval/
+├── run_scripts/
+└── results/
 ```
 
-安装 Python 3.10 环境并安装 `requirements-reproduction.txt`。然后执行：
+代码默认相对读取 `checkpoints/ZoomEarth-3B` 和 `data/XLRS-Bench-lite`；脚本会先定位自身所在仓库根目录，因此不依赖克隆位置。
+
+## 环境和下载
+
+测试环境为 Python 3.10、PyTorch 2.4.1+cu121、Transformers 4.49.0、Datasets 3.2.0、Accelerate 1.2.1、RTX 4090 24GB。先创建环境并安装依赖：
+
+```bash
+python -m pip install -r requirements-reproduction.txt
+```
+
+下载固定公开资产并验证：
 
 ```bash
 python run_scripts/download_model.py
@@ -38,42 +72,49 @@ python run_scripts/download_xlrs_lite.py --workers 4
 bash run_scripts/verify_assets.sh
 ```
 
-模型下载脚本和数据下载脚本都使用公开地址，不需要 Hugging Face token。网络受限时，可设置 Hugging Face Hub 的标准镜像或先把同一 revision 的文件放入上述相对路径，再运行校验。
+默认使用 Hugging Face 官方公开地址，不需要 token。可通过 `--endpoint` 显式指定镜像；无论从何处取得文件，都必须通过 `verify_assets.sh` 的仓库固定 SHA256。
 
-## 运行第一遍
-
-完整重新推理：
+## 重新推理
 
 ```bash
-bash run_scripts/run_former.sh
+bash run_scripts/run_master.sh
 ```
 
-默认输出为 `results/reproduced-former.jsonl`，不会覆盖随仓库发布的权威结果。中断后使用 `RESUME=1 bash run_scripts/run_former.sh` 续跑；也可通过相对路径环境变量 `OUTPUT_PATH`、`METRICS_PATH` 指定其他输出。
+默认输出到 `results/reproduced-master.jsonl` 和对应 metrics，不会覆盖仓库内的权威 final 结果。中断后执行：
 
-这会加载 `checkpoints/ZoomEarth-3B`、`data/XLRS-Bench-lite`，并把结果写回 `results/`。第一遍使用发布版适配器的采样设置：FP16 模型、Accelerate BF16、全局最长边 1024、crop 最小边 512、crop 最长边 512、`do_sample=True`、`temperature=0.01`、`max_new_tokens=1024`。第一遍没有人为固定 seed，因此 GPU 重新推理可能逐 token 不完全一致；固定提供的 JSONL 是该次运行的权威结果。
+```bash
+RESUME=1 bash run_scripts/run_master.sh
+```
 
-只验证仓库内提供的结果和评分：
+第二遍固定 `seed=20260721`，但 CUDA 生成、驱动和硬件差异仍可能导致逐 token 输出不具备跨机器位级确定性。所谓“原样复现”分两层：代码、版本、参数和数据顺序可以重跑；已发布运行则通过 JSONL/metrics 字节哈希和独立重评分做严格复核。
+
+## 验证发布结果
+
+以下命令不加载权重或数据：
 
 ```bash
 bash run_scripts/verify_results.sh
 ```
 
-运行结果完整性与重新评分测试：
+它会检查 final 和 diagnostics 文件 SHA256、运行 17 项管线单测、重新计算 final metrics，并审计全部 3,080 条的位置/类别完整性及 1,660 条 OCC/OCL/OMS crop-local 坐标不变量。
+
+外部资产放好后再运行：
 
 ```bash
-PYTHONPATH=src/eval python -m unittest discover -s src/eval -p 'test_*.py'
+bash run_scripts/verify_assets.sh
 ```
 
 ## 文件说明
 
-- `src/eval/infer_xlrs_lite.py`：第一遍实际运行的适配器；其 SHA256 为 `ba522c8a22bedcd5c26c7056b8bdc578f063a285fb9807a46acd718f138ae11a`。
-- `src/eval/infer_upstream_reference.py`：公开 ZoomEarth `src/eval/infer.py` 的本地参考快照。
-- `run_scripts/download_xlrs_lite.py`：固定数据 revision，仅下载 `load_from_disk` 所需的 77 个文件并做源摘要校验。
-- `artifacts/model-sha256.txt`：11 个权重、tokenizer、processor 文件的 SHA256。
-- `artifacts/xlrs-lite-sha256.txt`：数据文件本地 SHA256；`artifacts/xlrs-lite-source-digests.tsv` 保存上游摘要。
+- `src/eval/infer_xlrs_lite.py`：第二遍实际推理和评分适配器。
+- `src/eval/test_infer_xlrs_lite.py`：答案协议、坐标映射、crop-local bbox 和 prompt 隔离单测。
+- `src/eval/audit_xlrs_leakage.py`：选项旋转、错误 crop、空白 crop 等反事实泄露对照。
+- `src/eval/diagnose_xlrs_stage2.py`：阶段二 prompt 结构诊断。
+- `results/diagnostics/`：OCL/OMS 小批次、泄露审计和 remaining-50 验证，不参与 final 结果拼接。
+- `docs/EXPERIMENT.md`：修复内容、完整分类结果和验收证据。
 
-`results/` 中的 JSONL 保留了每条样本的 prompt、两阶段输出、bbox、预测、真值、耗时和错误状态，可用于审计，而不是只保留一个总分。
+## 许可证和结果解释
 
-## 许可证和数据说明
+ZoomEarth-3B 页面标注 Apache-2.0；XLRS-Bench-lite 页面标注 CC BY-NC-SA 4.0，并对若干图像来源附加限制。本仓库不分发权重或数据集，只提供下载定位和摘要。
 
-代码沿用公开 ZoomEarth 仓库的许可证信息。ZoomEarth-3B 权重页面标注 Apache-2.0；XLRS-Bench-lite 页面标注 CC BY-NC-SA 4.0，并附带其图像来源的额外使用限制。使用者应遵守上游权重、数据集和图像来源的条款。
+论文 `40.20` 是完整版 XLRS-Bench 32,389 条上的 micro；本仓库是公开 XLRS-Bench-lite 3,080 条，因此第二遍 `60.52%` 不能被称作论文完整版 `40.20` 的同口径复现。

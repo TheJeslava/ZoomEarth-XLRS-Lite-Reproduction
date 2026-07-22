@@ -1,0 +1,5 @@
+9098bca79eac1eee05fb3e480cca35345bed41ea88ffe5807d940d348207b9c3  results/diagnostics/zoomearth-xlrs-lite-ocl100-oms60-crop-local-metrics.json
+aeaa747417b5644db53df07fbc7633f2338a13297ac596699863f08f2a3727df  results/diagnostics/zoomearth-xlrs-lite-ocl100-oms60-crop-local.jsonl
+cf4c6f5d2517505128ec3a1f36b97cf708b8580b1dd24e1e86f803292d077b2f  results/diagnostics/zoomearth-xlrs-lite-ocl28-leakage-audit-clipped.jsonl
+bb0ad21698ccdfeb90a6e9396f580e5c42f516fdaa278fc235594110f33d3698  results/diagnostics/zoomearth-xlrs-lite-second-round-remaining50-metrics.json
+e96f125d662850f4cd617c697615024620eb6ef2958d37622ece15a4078256f2  results/diagnostics/zoomearth-xlrs-lite-second-round-remaining50.jsonl
