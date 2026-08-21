@@ -1,0 +1,26 @@
+{
+  "output": "/root/autodl-tmp/x05/results/tbv650_530_manual_audit/tbv650_530_manual_judgment.jsonl",
+  "output_sha256": "d7c25233f39c9407faeceb3f9d9d605591a3a427d4491d085e303255d1778e49",
+  "metrics": "/root/autodl-tmp/x05/results/tbv650_530_manual_audit/tbv650_530_weighted_metrics.json",
+  "metrics_sha256": "d3261218d75c99f78d4abd04bb999cbc37dc91e61a9d5aa879656dd5a8a90e0a",
+  "rows": 1180,
+  "batches": {
+    "tbv650": 650,
+    "tbv530": 530
+  },
+  "unresolved": 0,
+  "tbv_extraction_disagreements": 470,
+  "human_judged_exact": 604,
+  "human_judged_exact_by_batch": {
+    "tbv650": 320,
+    "tbv530": 284
+  },
+  "source_blob_sha1": {
+    "tbv650": "290939e481eac52db48b302884e06add68b23bf1",
+    "tbv530": "2b4c936f3aa0146edab5e48c1fc678807b5fa1d7"
+  },
+  "source_sha256": {
+    "tbv650": "99ad789045f8046454d393e24a37495db954d16cc98fa62a03118f058651418e",
+    "tbv530": "2d674a6cbc63b9518683dd2992dc9ae3dcfe05d85d04b2ef2659736bcc8c9dfd"
+  }
+}
